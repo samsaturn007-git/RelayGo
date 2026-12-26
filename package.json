@@ -1,15 +1,33 @@
 {
-  "name": "@samsaturn007-git/relay",
-  "version": "0.9.0",
+  "name": "relaygo",
+  "version": "0.9.1",
   "description": "Continue coding across Claude Code and Codex with one shared local conversation.",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samsaturn007-git/relay.git"
+  },
+  "homepage": "https://github.com/samsaturn007-git/relay#readme",
+  "bugs": {
+    "url": "https://github.com/samsaturn007-git/relay/issues"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "handoff",
+    "session",
+    "developer-tools"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "license": "UNLICENSED",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
   },
   "bin": {
-    "relay-handoff": "scripts/one-command.mjs"
+    "relaygo": "scripts/one-command.mjs"
   },
   "files": [
     "scripts/one-command.mjs",
