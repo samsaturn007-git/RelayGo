@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/relaygo"><img alt="Latest npm release" src="https://img.shields.io/npm/v/relaygo?color=107c62&amp;label=relaygo"></a>
   <a href="https://nodejs.org/en/download"><img alt="Node.js 24 or newer" src="https://img.shields.io/badge/Node.js-24%2B-107c62"></a>
-  <a href="https://github.com/samsaturn007-git/RelayGo/actions/workflows/test.yml"><img alt="Build and tests" src="https://github.com/samsaturn007-git/RelayGo/actions/workflows/test.yml/badge.svg"></a>
+  <a href="https://github.com/samsaturn007-git/RelayGo/actions/workflows/publish.yml"><img alt="Tests and npm publishing" src="https://github.com/samsaturn007-git/RelayGo/actions/workflows/publish.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -90,12 +90,16 @@ node "$HOME/.agents/skills/relay/scripts/relay.mjs" chat
 
 ## Automatic updates
 
-From version 1.0, the personal launcher or a session startup hook checks for a **stable npm release** in the background at most once every six hours. New features reach users when a compatible release is published. The next session can pick up the new version.
+When a change to the installer or skill passes the [GitHub checks](https://github.com/samsaturn007-git/RelayGo/actions/workflows/publish.yml) on `main`, RelayGo publishes a new stable version to npm automatically.
+
+From version 1.0, the personal launcher or session startup hook checks for updates in the background at most once every six hours. Keep opening Claude Code and Codex as usual. You can pick up a new release on your next session without running the installer again.
 
 RelayGo checks the [npm registry signature](https://docs.npmjs.com/about-registry-signatures/) and archive digest before replacing managed skill files. The updater skips modified or missing copies and leaves hooks, shell profiles, saved conversations and project installs alone. Offline launches still work. No service stays running.
 
 | Terminal command | What it does |
 | --- | --- |
+| `npx relaygo --version` | Show the installer version |
+| `npx relaygo doctor` | Show the installed version in each client |
 | `npx relaygo updates status` | Show the preference and last result |
 | `npx relaygo updates check` | Check now and apply a compatible update if enabled |
 | `npx relaygo updates off` | Disable automatic software updates |

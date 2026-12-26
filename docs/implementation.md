@@ -56,6 +56,10 @@ Use `npm run stage:installer -- /path/to/new-directory` to stage a publishable i
 
 The root manifest sets `private: true` to prevent accidentally publishing the whole source tree. Only the staged installer is published as `relaygo`. Run `npm run test:npx` to test a clean download of that exact package via a disposable loopback registry. It checks preview, installation, both clients, diagnostics and removal using an empty home and a separate cache. This test makes no requests to the public registry.
 
-Before a release, verify the staged file list and version and review the diff against the previous public release. Pack only the staged directory. Check the archive integrity against the tested package before submission. Use the exact archive for a dry run and publication. Check the npm identity and complete the requested verification on npm. Do not store publishing credentials in the repository.
+## Automated npm publication
 
-After publication, compare the registry integrity with the local archive, then run the unversioned command using a disposable home and cache without registry or GitHub authentication. Confirm both installations and uninstall. Update the public command in the GitHub guide only after the live test passes.
+The [release workflow](../.github/workflows/publish.yml) verifies pull requests and pushes to `main`. Only the official repository's `main` branch can use the `npm` environment. The publish job starts from a fresh checkout, uses Node built-ins and npm, and requests an OIDC identity for the trusted npm publisher. It does not install the project's dependencies or receive a saved npm credential.
+
+The release script verifies the previous signed npm archive and reads its source fingerprint. This SHA-256 fingerprint covers the staged public package before assigning a release version. A matching fingerprint skips the release. Otherwise the script writes the next version and source fingerprint into the temporary skill metadata, and writes the same version to the staged package manifest. The previously published installer can accept the added metadata.
+
+The local registry test checks that the updater accepts the archive, exercises setup, version reporting and removal, and saves the exact tested bytes. The job publishes those bytes with provenance and checks npm's signature and SHA-512 digest after propagation. See [maintainer instructions](../CONTRIBUTING.md#how-releases-work) for versioning, preview and retries.

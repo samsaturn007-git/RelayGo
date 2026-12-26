@@ -55,6 +55,8 @@ From 1.0 onward the launcher or session startup hook checks for stable releases 
 
 | Task | Terminal command |
 | --- | --- |
+| Show the installer version | `npx relaygo --version` |
+| Check each installed skill version | `npx relaygo doctor` |
 | View the last check | `npx relaygo updates status` |
 | Check now | `npx relaygo updates check` |
 | Turn automatic updates off or back on | `npx relaygo updates off` or `npx relaygo updates on` |

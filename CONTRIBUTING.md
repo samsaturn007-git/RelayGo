@@ -32,10 +32,25 @@ Preserve the existing skill name, shell markers, storage paths and receipt forma
 
 For a local build of the full package, run `npm run pack:gateway`. Its archive stays in `artifacts/` so it cannot overwrite the smaller public installer of the same name. Keep the full package local.
 
-## Release checklist for maintainers
+## How releases work
 
-1. Bump `package.json`, `package-lock.json` and `skills/relay/version.json` together. Keep format 1 compatible with existing hook and launcher commands. A change that needs new permissions or different wiring requires an explicit migration.
-2. Run the checks above. Use `npm run pack:skills` for the offline ZIPs. Use `npm run stage:installer -- /path/to/new-directory` to create the separate npm package.
-3. From that new directory, run `npm pack --ignore-scripts --json`. Inspect the file list and record the integrity value. The archive must contain only the manifest, guide, entry point and skill. The root package is private to prevent accidental publication.
-4. Publish the tested archive using the authorized npm account and npm's verification flow. Only a stable version tagged `latest` is eligible for automatic updates. Pushing a commit to GitHub alone does not distribute code to users.
-5. Compare the public archive with the tested bytes. Run `npx relaygo` in an empty home, check both clients with `doctor`, verify a signed upgrade from an earlier compatible install and check removal. Tag the matching Git commit and write release notes including any migration instructions.
+Push or merge to `main`. The [Test and publish workflow](.github/workflows/publish.yml) runs the checks, builds the installer and publishes a stable npm release when the shipped files change. Pull requests run verification only. There's no manual version bump, release commit, Git tag or registry token required for routine releases.
+
+- **Package scope** — [The staging script](scripts/stage-installer.mjs) lists exactly what ships. A change to the CLI, skill, npm guide or published manifest can trigger a release. Changing this repository's README, tests or optional gateway alone skips publication.
+- **Versioning** — [The release script](scripts/npm-release.mjs) compares the staged files with the source fingerprint in the signed npm release. It increments the latest stable patch in the temporary package and skill manifests. The repository version sets a minimum for an intentional minor or major release. To raise it, update `package.json`, `package-lock.json` and `skills/relay/version.json` together. Keep format 1 compatible with deployed updaters, existing hooks and launchers.
+- **Publication** — A separate job tests the exact archive in a disposable home, checks the commit is still at the tip of `main`, then publishes with provenance. It waits for the signed npm digest to match the tested archive. Close pushes can share a single release of the newest tested code.
+- **Permissions** — The GitHub environment `npm` accepts only the `main` branch. npm trusts `samsaturn007-git/RelayGo`, workflow `publish.yml`, environment `npm`, through [OIDC trusted publishing](https://docs.npmjs.com/trusted-publishers/). The release job has read-only repository access and can request a short-lived identity token. Review changes to the workflow, release scripts and shipped code carefully. Anyone who can write to `main` can trigger a publication.
+
+### Preview or retry
+
+Run these commands from the checkout to prepare a release in a new directory and test it locally. The first command reads the public npm registry. Neither command publishes.
+
+```sh
+preview=$(mktemp -d)
+node scripts/npm-release.mjs prepare "$preview/release"
+node test/npx-smoke.mjs "$preview/release"
+```
+
+Use a new path each time. If the installer is unchanged, the preparation step says so and you can skip the second command. To preview without a network connection, run `npm run test:npx` against the local test registry.
+
+If a job fails, review the [Actions log](https://github.com/samsaturn007-git/RelayGo/actions/workflows/publish.yml). For a timeout after npm accepted the upload, check the live version and allow for registry propagation. Use **Run workflow** on `main` to retry. An identical published package is skipped. If the workflow or repository is renamed, update npm's trusted publisher configuration to match. To correct a faulty release, push a tested fix or revert to `main`. The correction receives a new patch number.

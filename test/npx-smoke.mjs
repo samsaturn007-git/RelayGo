@@ -1,13 +1,15 @@
-// Resolve the short command before the first release using this exact tarball.
+// Resolve the short command using this exact tarball before publishing.
 // No npm account, public registry, or existing client configuration is needed.
 import assert from 'node:assert/strict'
 import { execFileSync, execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, existsSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { unpack } from '../skills/relay/scripts/release.mjs'
+import { fingerprint } from '../skills/relay/scripts/install.mjs'
 import { promisify } from 'node:util'
 
 const root = join(import.meta.dirname, '..')
@@ -30,8 +32,10 @@ const server = createServer()
 try {
   mkdirSync(cwd)
   mkdirSync(home)
-  const dist = join(temp, 'package')
-  execFileSync(process.execPath, [join(root, 'scripts/stage-installer.mjs'), dist], { cwd, env })
+  const release = process.argv[2] && resolve(process.argv[2])
+  const dist = join(release || temp, 'package')
+  if (!release)
+    execFileSync(process.execPath, [join(root, 'scripts/stage-installer.mjs'), dist], { cwd, env })
   const manifest = JSON.parse(readFileSync(join(dist, 'package.json'), 'utf8'))
   const [packed] = JSON.parse(
     execFileSync('npm', ['pack', '--json', '--pack-destination', temp], { cwd: dist, env, encoding: 'utf8' }),
@@ -42,6 +46,11 @@ try {
   const integrity = 'sha512-' + createHash('sha512').update(data).digest('base64')
   assert.equal(integrity, packed.integrity)
   assert.equal(manifest.name, 'relaygo')
+  assert.equal(manifest.scripts, undefined)
+  assert.equal(manifest.dependencies, undefined)
+  const checked = join(temp, 'extracted')
+  unpack(data, { version: manifest.version, integrity }, checked)
+  assert.equal(fingerprint(checked), fingerprint(join(dist, 'skills/relay')))
   assert.ok(
     packed.files.every(
       (f) =>
@@ -75,6 +84,7 @@ try {
   })
   const run = async (...args) =>
     (await promisify(execFile)('npx', ['relaygo', ...args], { env, cwd, timeout: 30000 })).stdout
+  assert.equal((await run('--version')).trim(), manifest.version)
   await run('--dry-run')
   assert.ok(!existsSync(join(home, '.agents')) && !existsSync(join(home, '.claude')))
   await run()
@@ -84,6 +94,7 @@ try {
   assert.equal(report.clients.length, 2)
   for (const client of report.clients) {
     assert.equal(client.skill, 'current')
+    assert.equal(client.version, manifest.version)
     assert.equal(client.hooks, 'sync')
     assert.ok(client.history)
     assert.equal(client.shells.zsh, 'configured')
@@ -92,6 +103,7 @@ try {
   assert.ok(
     !existsSync(join(home, '.agents/skills/relay')) && !existsSync(join(home, '.claude/skills/relay')),
   )
+  if (release) writeFileSync(join(release, 'verified.tgz'), data, { flag: 'wx' })
   console.log('Verified npx relaygo, preview, both clients, doctor and uninstall · ' + integrity)
 } finally {
   server.close()

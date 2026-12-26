@@ -1,0 +1,77 @@
+name: Test and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Serialize main from verification through registry propagation. A burst of
+# pushes may coalesce into one release of the newest tested tree.
+concurrency:
+  group: relaygo-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install Zsh for terminal tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends zsh
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:npx
+      - run: npm run build
+      - run: npm run pack:skills
+
+  publish:
+    needs: verify
+    if: >-
+      github.repository == 'samsaturn007-git/RelayGo' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    environment: npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # No dependency install or shared caches in the job with OIDC access.
+      - name: Compare installer with the signed npm release
+        id: plan
+        run: node scripts/npm-release.mjs prepare "$RUNNER_TEMP/release"
+      - name: Test the exact versioned package in an empty home
+        if: steps.plan.outputs.publish == 'true'
+        run: node test/npx-smoke.mjs "$RUNNER_TEMP/release"
+      - name: Publish the tested archive using npm trusted publishing
+        if: steps.plan.outputs.publish == 'true'
+        run: |
+          set -euo pipefail
+          head=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "Skipping a superseded commit." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npm publish "$RUNNER_TEMP/release/verified.tgz" --registry=https://registry.npmjs.org/ --access public --tag latest --provenance --ignore-scripts
+          node scripts/npm-release.mjs verify "$RUNNER_TEMP/release"
