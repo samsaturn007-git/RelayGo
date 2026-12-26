@@ -66,7 +66,7 @@ async function verify(root) {
       .digest('base64')
   // npm accepts publishes asynchronously. Hold the concurrency slot until the
   // signed latest endpoint serves this archive or the job clearly fails.
-  const end = Date.now() + 6 * 60_000
+  const end = Date.now() + 20 * 60_000
   while (Date.now() < end) {
     const release = await latest(AbortSignal.timeout(15_000)).catch(() => null)
     if (release?.version === version) {
@@ -82,7 +82,14 @@ async function verify(root) {
       return
     }
     if (release && newer(release.version, version)) throw Error('A newer release is already on npm.')
-    await delay(10_000)
+    console.log(
+      'Waiting for signed relaygo@' +
+        version +
+        ' on npm. Registry reports ' +
+        (release?.version ?? 'unavailable') +
+        '.',
+    )
+    await delay(15_000)
   }
   throw Error('Timed out waiting for signed relaygo@' + version + '. Check npm before retrying.')
 }
