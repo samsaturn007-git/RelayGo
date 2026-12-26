@@ -1,161 +1,157 @@
-<h1 align="center">
-  <img src="docs/assets/relaygo.svg" width="100%" alt="RelayGo — Switch agents. Keep your place.">
-</h1>
+# <img src="web/public/relay.svg" width="31" alt=""> RelayGo
 
-<p align="center">
-  <strong>Pick up the same coding task in Claude Code and Codex without writing a recap.</strong>
-</p>
+[![npm](https://img.shields.io/npm/v/relaygo?color=107c62)](https://www.npmjs.com/package/relaygo)
+[![Test and publish](https://github.com/samsaturn007-git/RelayGo/actions/workflows/publish.yml/badge.svg)](https://github.com/samsaturn007-git/RelayGo/actions/workflows/publish.yml)
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/relaygo"><img alt="Latest npm release" src="https://img.shields.io/npm/v/relaygo?color=107c62&amp;label=relaygo"></a>
-  <a href="https://nodejs.org/en/download"><img alt="Node.js 24 or newer" src="https://img.shields.io/badge/Node.js-24%2B-107c62"></a>
-  <a href="https://github.com/samsaturn007-git/RelayGo/actions/workflows/publish.yml"><img alt="Tests and npm publishing" src="https://github.com/samsaturn007-git/RelayGo/actions/workflows/publish.yml/badge.svg"></a>
-</p>
+**Switch between Claude Code and Codex without writing a recap.** RelayGo saves your request, recent replies, decisions and reported checks on your computer. Each agent keeps its own chat. You can read both sides in one local timeline.
 
-<p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#your-first-switch">First switch</a> ·
-  <a href="#commands">Commands</a> ·
-  <a href="#automatic-updates">Updates</a> ·
-  <a href="#privacy-and-limits">Privacy</a> ·
-  <a href="docs/guide.md">Full guide</a>
-</p>
-
-Claude Code just wrote a failing test and hit a usage limit. Open Codex in the same project, press **Y**, and continue with the failing case, your constraints and the next step in view. When you switch back, Claude Code can reopen its original chat and pick up the fix.
-
-RelayGo keeps a local timeline for the work. Each client keeps its own native chat. You can switch after a normal reply, a refusal or an interruption.
-
-## Install
-
-You'll need [Node.js 24+](https://nodejs.org/en/download) with npm, [Claude Code](https://code.claude.com/docs/en/overview) and [Codex](https://developers.openai.com/codex/cli/). Use your existing client logins.
+Run the installer once in your terminal. It adds the `relay` skill to both clients. Use `/relay` in Claude Code and `$relay` in Codex.
 
 ```sh
 npx relaygo
 ```
 
-1. Confirm the `relaygo` package if npm asks. One command sets up both skills, autosave, conversation memory, history discovery, linked chats and automatic updates.
-2. Open a **new terminal**. In Codex, run [`/hooks`](https://developers.openai.com/codex/hooks/) and review the RelayGo hooks. Review any [Claude Code hook prompts](https://code.claude.com/docs/en/hooks) too.
-3. Start coding in either client. When you want to switch, open the other one in the **same Git worktree and branch**. Outside Git, use the same directory.
+[Install](#install) · [First switch](#your-first-switch) · [Chat commands](#use-the-skill-in-chat) · [Terminal commands](#use-the-package-in-a-terminal) · [Privacy](#privacy-and-limits) · [Full guide](docs/guide.md)
+
+## Terminal demo
+
+Claude Code finds a bug in a title formatter. Codex fixes it without changing the API. All three tests pass, and Claude Code reviews the change in the original chat.
+
+[![Zsh session showing a Claude Code handoff to Codex, the one-line fix, passing checks and the shared timeline](docs/assets/relaygo-demo.gif)](https://raw.githubusercontent.com/samsaturn007-git/RelayGo/main/docs/assets/relaygo-demo.mp4)
+
+[52-second walkthrough](https://raw.githubusercontent.com/samsaturn007-git/RelayGo/main/docs/assets/relaygo-demo.mp4) · [17-second trailer](https://raw.githubusercontent.com/samsaturn007-git/RelayGo/main/docs/assets/relaygo-trailer.mp4) · [Screenshots and runnable example](docs/demo.md)
+
+The demo uses real CLI sessions with scripted model replies in a disposable project. The launch prompts, diff and test results came from that run.
+
+## Install
+
+Use [Node.js 24+](https://nodejs.org/en/download) with npm, [Claude Code](https://code.claude.com/docs/en/overview) and [Codex](https://developers.openai.com/codex/cli/). Sign in to both clients as usual. The skill needs no extra API keys or server.
 
 > [!IMPORTANT]
-> The default install saves filtered messages locally across projects. After you link two chats, your next message can send saved updates to the receiving provider. Preview the installation with `npx relaygo --dry-run` or [choose a narrower setup](#choose-what-to-enable).
+> The default setup saves filtered messages locally across projects. Accepting a handoff can share them with the receiving provider. After you link two chats, your next message in either can also send updates. Preview changes with `npx relaygo --dry-run` or [choose a narrower setup](#choose-what-to-enable).
 
-**Already using Relay 0.9.x?** Run `npx relaygo@latest` once to get the updater. If you customized your hooks, use `npx relaygo@latest install both` to keep those settings. Your existing saves, `/relay` and `$relay` still work.
+1. Run `npx relaygo` in a terminal from any directory. Confirm the package name if npm asks.
+2. Open a **new terminal**. In Codex, review the RelayGo hooks under [`/hooks`](https://developers.openai.com/codex/hooks/). Review any [Claude Code hook prompts](https://code.claude.com/docs/en/hooks) too.
+3. Run `npx relaygo doctor`. With the default install, both clients should show `skill current`, `hooks sync` and `history on`. Check hook trust in the clients themselves.
+
+Prefer a standalone skill? [Download the skill ZIP from Releases](https://github.com/samsaturn007-git/RelayGo/releases/latest) and follow the [local installation guide](docs/guide.md#install-from-a-local-copy).
 
 ## Your first switch
 
-Suppose you asked Claude Code to fix a CSV parser without changing its public API. It added a regression test and stopped. Run `codex` without arguments in the same checkout. In Bash or Zsh, the launch prompt looks like this.
+1. In Claude Code, try a request like “Find out why blank titles disappear. Stop before editing.”
+2. Wait for the turn to finish. Open a terminal in the **same Git worktree and branch** and run `codex` without arguments. Outside Git, use the same folder.
+3. In Bash or Zsh, review the task at `Continue this task? [y/N]`. Press **Y** and **Enter** to share it, or **Enter** alone to start fresh. The checkpoint stays available either way.
+4. Ask Codex to fix the bug and run the tests. Run `claude` and accept the return handoff. RelayGo reopens the original chat when available.
+
+**Both windows still open?** After the first switch, send your next message in the other linked chat. Sync brings the latest changes into that turn. Let one agent finish before the other edits the same files.
+
+**Using a desktop client or another shell?** Reply `yes relay` or `no relay` to the in-chat offer. It may appear after your first message. In-chat offers bring context into the current chat. Only the Bash and Zsh launchers can select an earlier chat before startup.
+
+## Use the skill in chat
+
+When several tasks share a branch, save a checkpoint for the one you want to continue. In **Claude Code**, enter this prompt before closing the session.
 
 ```text
-RelayGo · Claude Code · usage limit · 3m ago · 4 turns
-  Continuing shares the saved conversation and progress with this client.
-  "Fix quoted commas in the CSV parser. Keep the public API."
-  Last plan · 1 of 3 complete
-  Next · "Handle commas inside quoted fields"
-Continue this task? [y/N]
+/relay save Keep the formatTitle API. Include the failing tests, what we tried and the next step.
 ```
 
-- **Press Y, then Enter** to continue. The receiving agent can review the goal, recent changes, reported checks and unfinished steps against the current checkout.
-- **Press Enter** to start fresh. The checkpoint remains available.
-- **Switch back** by running `claude` and accepting the offer. RelayGo reopens the linked native chat when available. If both chats are already open, wait for the active turn to finish and type your next message in the other one.
+In **Codex**, paste the resume prompt from the save. Replace this example ID with yours.
 
-**Other shells and desktop sessions** can offer continuation inside the current chat. Reply `yes relay` or `no relay`. Some clients display the offer after your first message. Only the Bash and Zsh launchers can select a native chat before launch.
+```text
+$relay resume a1b2c3d4e5f6
+```
 
-### Bring back a project you started before installing
+To go the other way, use `$relay save` and `/relay resume ID`. Omit the ID to resume the latest matching checkpoint on this branch.
 
-Open the original project. When there's no current handoff, the launcher can offer a numbered list of earlier local conversations. Pick the one you want. Only that selection is imported. You can also browse with `/relay history` or `$relay history`, then preview a specific ID before importing it. [How matching works](docs/guide.md#earlier-conversations)
+### Commands
 
-## Commands
-
-The skill name stays `relay` in both clients. Use these commands in chat.
-
-| What you want | Claude Code | Codex |
+| Task | Claude Code | Codex |
 | --- | --- | --- |
-| Check the installation | `/relay doctor` | `$relay doctor` |
-| Read the shared timeline | `/relay chat` | `$relay chat` |
-| Find a linked conversation | `/relay chat --list` | `$relay chat --list` |
-| Find earlier native chats | `/relay history` | `$relay history` |
-| Inspect one before importing | `/relay preview ID` | `$relay preview ID` |
-| Import a selected chat | `/relay import ID` | `$relay import ID` |
-| Create a manual checkpoint | `/relay save` | `$relay save` |
+| Check setup | `/relay doctor` | `$relay doctor` |
+| Recover after an interruption | `/relay recover Fix blank titles` | `$relay recover Fix blank titles` |
+| Read the timeline | `/relay chat` | `$relay chat` |
+| Find linked conversations | `/relay chat --list` | `$relay chat --list` |
+| Find older client chats | `/relay history` | `$relay history` |
+| Preview one chat | `/relay preview ID` | `$relay preview ID` |
+| Import that chat | `/relay import ID` | `$relay import ID` |
+| Save progress | `/relay save` | `$relay save` |
 | List checkpoints | `/relay list` | `$relay list` |
 | Continue a checkpoint | `/relay resume ID` | `$relay resume ID` |
-| Delete one saved checkpoint | `/relay forget ID` | `$relay forget ID` |
+| Remove one checkpoint | `/relay forget ID` | `$relay forget ID` |
 
-Replace `ID` with the 12-character ID from the matching list. For a private look at the timeline, run the installed helper directly in your terminal from the project folder.
+For a project you worked on before installing RelayGo, use `history`, then `preview ID`, then `import ID`. Resume with the **checkpoint ID returned by import**. Only the selected conversation is imported. [How earlier chats are matched](docs/guide.md#earlier-conversations)
+
+## Use the package in a terminal
+
+Run these in your project directory. Terminal commands let you inspect context locally without sending it to an agent. In the shell, `resume` prints a report. In chat, it asks the agent to continue working.
 
 ```sh
-node "$HOME/.agents/skills/relay/scripts/relay.mjs" chat
+npx relaygo chat          # Read both sides of the latest conversation
+npx relaygo list          # Find checkpoint IDs in this checkout
+npx relaygo resume        # Compare the latest matching save with the worktree
 ```
 
-## Automatic updates
+You can also create a checkpoint from a script. Only `goal` is required. The command prints an ID and a resume prompt for each client.
 
-When a change to the installer or skill passes the [GitHub checks](https://github.com/samsaturn007-git/RelayGo/actions/workflows/publish.yml) on `main`, RelayGo publishes a new stable version to npm automatically.
+```sh
+npx relaygo save --stdin <<'NOTE'
+{
+  "goal": "Keep the formatTitle API and handle blank titles",
+  "done": "Reproduced the issue with spaces and tabs",
+  "checks": "Two cases failed in node check.mjs",
+  "next": "Add a fallback after trim() and rerun the checks"
+}
+NOTE
+```
 
-From version 1.0, the personal launcher or session startup hook checks for updates in the background at most once every six hours. Keep opening Claude Code and Codex as usual. You can pick up a new release on your next session without running the installer again.
+Use `--json` with `save`, `list`, `chat` or `resume` for structured output. Use the 12-character IDs from `chat --list` for conversations and from `list` for individual checkpoints. See `npx relaygo --help` for the full command list.
 
-RelayGo checks the [npm registry signature](https://docs.npmjs.com/about-registry-signatures/) and archive digest before replacing managed skill files. The updater skips modified or missing copies and leaves hooks, shell profiles, saved conversations and project installs alone. Offline launches still work. No service stays running.
-
-| Terminal command | What it does |
-| --- | --- |
-| `npx relaygo --version` | Show the installer version |
-| `npx relaygo doctor` | Show the installed version in each client |
-| `npx relaygo updates status` | Show the preference and last result |
-| `npx relaygo updates check` | Check now and apply a compatible update if enabled |
-| `npx relaygo updates off` | Disable automatic software updates |
-| `npx relaygo updates on` | Turn automatic updates back on |
-| `npx relaygo --no-auto-update` | Install both clients with checks disabled |
-
-You can also set `RELAYGO_NO_UPDATE=1` to pause checks temporarily. Manual-only installs without startup hooks or launchers, project copies and the optional gateway need [manual upgrades](docs/guide.md#automatic-software-updates).
+For offline access after a personal Codex install, run `node "$HOME/.agents/skills/relay/scripts/relay.mjs" chat`.
 
 ## Choose what to enable
 
-Run these in a terminal. Use `bash` instead of `zsh` where appropriate.
+Choose one setup. Substitute `bash` for `zsh` as needed. Use `claude` or `codex` instead of `both` for one client.
 
-| Setup | Command |
+| Workflow | Terminal command |
 | --- | --- |
-| Preview changes without writing settings | `npx relaygo --dry-run` |
-| Ask before each switch and skip open-window sync | `npx relaygo install both --history --shell zsh` |
-| Sync new work without discovering older chats | `npx relaygo install both --sync --shell zsh` |
+| Autosave, history discovery, linked sync and launch prompts | `npx relaygo` |
+| Approve each switch and skip open-window sync | `npx relaygo install both --history --shell zsh` |
+| Sync new conversations without discovering older chats | `npx relaygo install both --sync --shell zsh` |
 | Keep short interruption notes only | `npx relaygo install both --autosave` |
-| Limit capture to this project, with in-client offers | `npx relaygo install both --history --sync --project` |
-| Check versions, hooks and launchers | `npx relaygo doctor` |
-| Remove personal skills, hooks and launchers | `npx relaygo uninstall` |
+| Keep manual saves and remove hooks and launchers | `npx relaygo install both --no-autosave` |
+| Enable history and sync in this project only | `npx relaygo install both --history --sync --project` |
 
-Use one scope per client to avoid duplicate hooks. For a project install, add `--project` to `doctor` or `uninstall` in that directory. After removal, open a new terminal. Saved checkpoints and native chats remain. [All configuration options](skills/relay/references/configuration.md)
+Use one scope per client to avoid duplicate hooks. Project installs use in-chat offers. Add `--project` when checking, upgrading or removing them. Keep project hook files local because they contain absolute paths. [Configuration details](skills/relay/references/configuration.md)
+
+### Automatic updates
+
+From 1.0, the personal launcher or startup hook checks npm at most once every six hours. It verifies the registry signature and archive digest before updating unmodified personal skills. It preserves hooks, shell settings and checkpoints.
+
+- Run `npx relaygo updates status` to see the last result or `npx relaygo updates check` to check now.
+- Use `npx relaygo updates off` or `npx relaygo updates on` to change the preference. Install with `npx relaygo --no-auto-update` to start with checks disabled.
+- Run `npx relaygo@latest install both` to upgrade manually while keeping custom hook settings. [Upgrading project installs and Relay 0.9.x](docs/guide.md#automatic-software-updates)
+
+### Uninstall
+
+Run `npx relaygo uninstall` for a personal install or `npx relaygo uninstall --project` in the project root. Open a new terminal. This removes the managed skills, hooks and launchers. Saved checkpoints and native chats remain.
 
 ## Privacy and limits
 
-- **On disk** — Filtered prompts, final replies, reported plans, changed paths and checks are saved as plain JSON under `~/.relay-failover/handoffs/`. Keep secrets out of messages. Filtering can miss sensitive text.
-- **When switching** — Accepting shares retained context with the receiving client. With sync on, later messages in the linked pair can send new context to either provider. Start a fresh chat for unrelated work. Update requests to npm include no conversation or project data.
-- **What survives** — Ordinary checkpoints expire after seven days and unfinished ones after 24 hours at the next lookup. Manual notes, imported history and confirmed interruptions remain until forgotten. Deleting one checkpoint leaves other copies intact.
-- **What stays behind** — Hidden reasoning, attachments and raw tool output are excluded. [Long histories are shortened](docs/guide.md#what-the-next-agent-sees). RelayGo cannot restore files or unsent drafts. Check the actual diff before editing.
+- **Local storage.** Checkpoints are plain JSON in `~/.relay-failover/handoffs/` by worktree. Prompts, final replies, plans, paths and reported checks can include private data. Filtering can miss secrets.
+- **Sharing.** Review the task before accepting. Use a fresh chat for unrelated work. Asking a model to preview history can send text to its provider. To preview locally, run `npx relaygo history` followed by `npx relaygo preview ID`.
+- **Retention.** At the next lookup, ordinary checkpoints expire after seven days and unfinished ones after 24 hours. Manual saves, imported history and confirmed interruptions remain until forgotten. `npx relaygo forget ID` deletes just that checkpoint.
+- **Recovery.** [Long histories can be shortened](docs/guide.md#what-the-next-agent-sees). Hidden reasoning, attachments, raw tool output and unsent drafts are excluded. RelayGo cannot restore files. Check the diff and rerun relevant tests.
 
 ## Troubleshooting
 
-<details>
-<summary><strong>I don't see a continuation prompt.</strong></summary>
+| Symptom | What to try |
+| --- | --- |
+| No offer at launch | Run `npx relaygo doctor`. Check hook trust, restart your shell and run bare `claude` or `codex` on the original branch. Aliases, functions, arguments and redirected input can skip the launcher. |
+| A session stopped abruptly | Check that the original turn has stopped. An unfinished checkpoint can take two minutes to appear. Try `npx relaygo list` or `npx relaygo history` if the first hook never ran. |
+| A new chat opened | The first switch creates a chat in the other client. Missing or archived sessions can also require a new chat. Resume the checkpoint by ID to bring the context across. |
 
-Run <code>npx relaygo doctor</code>. Confirm hook trust, open a new terminal and launch bare <code>claude</code> or <code>codex</code> on the original branch. Arguments, aliases or existing shell functions can skip the launcher. A previously dismissed offer is still available through the checkpoint list.
+## More
 
-</details>
-
-<details>
-<summary><strong>The client stopped abruptly. Where is my checkpoint?</strong></summary>
-
-An unfinished turn can take about two minutes to appear if the client never reported its final event. Check the original client before editing concurrently. If the initial prompt hook did not run, look for the native chat with <code>history</code>.
-
-</details>
-
-<details>
-<summary><strong>Why did a new native chat open?</strong></summary>
-
-The first switch establishes a chat in the second client. Later switches can reopen it from Bash or Zsh. A missing, archived or incompatible native session can require a new chat. Accept the saved handoff to carry the conversation forward.
-
-</details>
-
-## Explore the project
-
-- [Full usage guide](docs/guide.md) · [Skill instructions](skills/relay/SKILL.md) · [Implementation notes](docs/implementation.md)
-- [Optional Claude Code gateway](docs/guide.md#optional-claude-code-gateway) — A separate source build with a local browser console and per-turn approval. The regular skill requires no extra API keys.
-- [Contribute and run tests](CONTRIBUTING.md) · [Release notes](https://github.com/samsaturn007-git/RelayGo/releases) · [Report an issue](https://github.com/samsaturn007-git/RelayGo/issues)
+- [Full guide](docs/guide.md) · [Skill instructions](skills/relay/SKILL.md) · [Implementation](docs/implementation.md)
+- [Optional Claude Code gateway](docs/guide.md#optional-claude-code-gateway) adds a browser console for approving one fallback turn. It requires a separate source build. [View screenshots](docs/demo.md#optional-gateway)
+- [Contributing and tests](CONTRIBUTING.md) · [Releases](https://github.com/samsaturn007-git/RelayGo/releases) · [Report an issue](https://github.com/samsaturn007-git/RelayGo/issues)

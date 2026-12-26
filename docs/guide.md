@@ -129,7 +129,7 @@ Open Codex in the same checkout and enter the following prompt.
 $relay resume
 ```
 
-The new agent can inspect changes since the save, reproduce the failing test and finish the fix. To go the other way, use `$relay save` and `/relay resume`. These are chat prompts. In a shell, use `node relay.mjs` or the installed `relay-failover` command.
+The new agent can inspect changes since the save, reproduce the failing test and finish the fix. To go the other way, use `$relay save` and `/relay resume`. These are chat prompts. In a shell, `npx relaygo resume` prints the checkpoint and compares it with the worktree. If you extracted the installer ZIP, run `node /path/to/relay.mjs resume` from the project directory.
 
 | Task | Claude Code | Codex |
 | --- | --- | --- |
