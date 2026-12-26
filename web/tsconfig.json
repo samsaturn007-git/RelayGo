@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler",
+    "jsx": "react-jsx", "strict": true, "types": ["vite/client", "node"], "skipLibCheck": true
+  },
+  "include": ["*.tsx", "*.ts"]
+}

@@ -100,7 +100,7 @@ function plan(client, dest, path, enable, context, sync, settings) {
       if (executable === quote(process.execPath)) return true
       return /^'\/[^']*\/node'$/.test(executable) || /^"[a-z]:\\[^"]*\\node\.exe"$/i.test(executable)
     }
-    // Remove only Relay handlers when switching modes. Never widen another hook's matcher.
+    // Remove only RelayGo handlers when switching modes. Never widen another hook's matcher.
     const merged = groups.flatMap((group) => {
       if (!group.hooks.some(ours)) return [group]
       const keep = group.hooks.filter((handler) => !ours(handler))
@@ -147,7 +147,7 @@ function plan(client, dest, path, enable, context, sync, settings) {
     if (changed || enable)
       console.log((preview ? 'Preview · ' : '') + (enable ? 'Autosave on' : 'Autosave off') + ' · ' + path)
     if (enable && !preview && client === 'codex')
-      console.log('In Codex, open /hooks and review the Relay hooks before using autosave.')
+      console.log('In Codex, open /hooks and review the RelayGo hooks before using autosave.')
   }
   return { changed, apply }
 }

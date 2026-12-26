@@ -53,6 +53,8 @@ async function run() {
   if (!isAbsolute(event.cwd)) return
   process.chdir(event.cwd)
   if (!event.session_id || event.agent_id || event.agent_type || event.is_sidechain) return
+  if (event.hook_event_name === 'SessionStart')
+    await import('./update-state.mjs').then(({ schedule }) => schedule()).catch(() => {})
   if (context && event.hook_event_name !== 'SessionStart')
     return withSessionLock(client, event, () => dispatch(client, event, context, sync))
   return dispatch(client, event, context, sync)
@@ -75,6 +77,6 @@ async function dispatch(client, event, context, sync) {
 try {
   console.log(JSON.stringify((await run()) ?? {}))
 } catch {
-  console.error('Relay could not update the local checkpoint.')
+  console.error('RelayGo could not update the local checkpoint.')
   console.log('{}')
 }

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="356" viewBox="0 0 1260 356" role="img" aria-labelledby="title desc">
+  <title id="title">RelayGo — Switch agents. Keep your place.</title>
+  <desc id="desc">A single connected history from Claude Code writing a test to Codex fixing a parser and back to Claude Code for review.</desc>
+  <defs>
+    <linearGradient id="ink" x1="0" x2="1" y1="0" y2=".35">
+      <stop stop-color="#0a181b"/><stop offset="1" stop-color="#0a2022"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#117e62" stop-opacity=".34"/><stop offset="1" stop-color="#117e62" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="track" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#ffb285"/><stop offset=".5" stop-color="#60e5bf"/><stop offset="1" stop-color="#ffb285"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#779d9b" opacity=".24"/>
+    </pattern>
+    <clipPath id="canvas"><rect width="1260" height="356" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#canvas)">
+    <path fill="url(#ink)" d="M0 0h1260v356H0z"/>
+    <ellipse cx="192" cy="8" rx="500" ry="360" fill="url(#glow)"/>
+    <ellipse cx="1074" cy="395" rx="485" ry="365" fill="url(#glow)"/>
+    <path fill="url(#dots)" d="M525 0h735v356H525z"/>
+    <g stroke="#72cbb8" opacity=".1" fill="none" stroke-width="2">
+      <path d="M534-4 419 186l118 174M578-4 463 186l118 174M622-4 507 186l118 174"/>
+    </g>
+    <g transform="translate(72 98) scale(2.3)">
+      <path d="M2 19.5 12.5 3H24L13.5 19.5 24 36H12.5z" fill="#54f5c1"/>
+      <path d="M16 3h11.5L38 19.5 27.5 36H16l10.5-16.5z" fill="#ccffeb"/>
+      <path d="M16 3h11.5l-5.75 9zM16 36h11.5l-5.75-9z" fill="#19b18e"/>
+    </g>
+    <g font-family="Helvetica Neue,Helvetica,Arial,sans-serif">
+      <text x="182" y="175" fill="#f0fff9" font-size="92" font-weight="700" letter-spacing="-4">Relay<tspan fill="#5ff1c1">Go</tspan></text>
+      <text x="76" y="247" fill="#d2e9e6" font-size="33" letter-spacing="-.6">Switch agents. Keep your place.</text>
+      <rect x="646" y="36" width="544" height="284" rx="21" fill="#0b1a1e" stroke="#2a514e" stroke-width="2"/>
+      <path d="M700 36V85Q700 106 718 119L744 138Q758 148 758 171V182Q758 204 744 216L716 237Q700 248 700 270V320" stroke="url(#track)" stroke-width="4" fill="none"/>
+      <g fill="#0b1a1e" stroke-width="3">
+        <circle cx="700" cy="84" r="12" stroke="#ffb285"/>
+        <circle cx="758" cy="178" r="12" stroke="#60e5bf"/>
+        <circle cx="700" cy="271" r="12" stroke="#ffb285"/>
+      </g>
+      <circle cx="700" cy="84" r="5" fill="#ffb285"/>
+      <circle cx="758" cy="178" r="5" fill="#60e5bf"/>
+      <circle cx="700" cy="271" r="5" fill="#ffb285"/>
+      <g font-size="20" font-family="Menlo,Consolas,monospace" font-weight="bold">
+        <text x="741" y="76" fill="#ffb285">Claude Code</text>
+        <text x="799" y="170" fill="#60e5bf">Codex</text>
+        <text x="741" y="263" fill="#ffb285">Claude Code</text>
+      </g>
+      <g font-size="26" fill="#f2faf8">
+        <text x="741" y="109">Added a failing test</text>
+        <text x="799" y="203">Fixed the parser</text>
+        <text x="741" y="296">Reviewed the diff</text>
+      </g>
+      <g fill="none" stroke="#60e5bf" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="m1129 174 7 7 14-16"/><path d="m1129 268 7 7 14-16"/></g>
+      <path d="M1133 78l14 14m0-14-14 14" stroke-width="3" stroke-linecap="round" stroke="#ffb285"/>
+    </g>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Relay"
+  display_name: "RelayGo"
   short_description: "Continue one coding conversation in Claude Code and Codex"
   default_prompt: "Use $relay to resume the latest task in this project, check what changed and continue the remaining work."

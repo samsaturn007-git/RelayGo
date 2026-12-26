@@ -233,5 +233,5 @@ export function resumeSession(client, id) {
     for (const entry of entries(folder, claude ? 1 : 3, client, false, match))
       return nativeId(client, basename(entry.path))
   }
-  console.error('Relay could not find the linked chat. Continuing the saved conversation in a new chat.')
+  console.error('RelayGo could not find the linked chat. Continuing the saved conversation in a new chat.')
 }

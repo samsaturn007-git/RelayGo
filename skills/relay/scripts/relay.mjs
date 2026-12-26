@@ -5,10 +5,11 @@ import { compare, currentRef, gateway, sameRef, workspace } from './workspace.mj
 import { file, history, idPattern, read, save } from './storage.mjs'
 import { contextPages, renderContext } from './context.mjs'
 
-const help = `Relay · local handoffs
-  setup [--shell zsh|bash] [--dry-run]  Both clients with history, sync and launch prompts
+const help = `RelayGo · local handoffs
+  setup [--shell zsh|bash] [--no-auto-update] [--dry-run]  Both clients with history, sync and launch prompts
   install <claude|codex|both> [--history] [--sync] [--context | --autosave | --no-autosave] [--project] [--shell zsh|bash] [--dry-run]
   uninstall <claude|codex|both> [--project] [--dry-run]
+  updates [status|on|off|check]   Manage background updates for personal skills
   doctor [--project]     Check skill copies, hooks, history and launchers without changing settings
   status                 Inspect worktree and latest gateway outcome
   save --stdin           Read JSON with goal, done, checks and next
@@ -45,8 +46,9 @@ async function fromStdin() {
 async function run() {
   if (Number(process.versions.node.split('.')[0]) < 24) throw Error('Use Node.js 24 or newer.')
   const [action, ...argsForSetup] = process.argv.slice(2)
-  if (['setup', 'install', 'uninstall', 'doctor'].includes(action)) {
+  if (['setup', 'install', 'uninstall', 'doctor', 'updates'].includes(action)) {
     if (argsForSetup.some((arg) => ['-h', '--help'].includes(arg))) return console.log(help)
+    if (action === 'updates') return (await import('./updates.mjs')).command(argsForSetup)
     const { manage, doctor, setup } = await import('./install.mjs')
     if (action === 'setup') return setup(argsForSetup)
     if (action === 'doctor') return doctor(argsForSetup)
@@ -179,8 +181,8 @@ async function run() {
     if (!selected)
       throw Error('No matching conversation on this branch. Use chat --list to see available chats.')
     const chat = conversation(chats.get(threadId(selected)))
-    const labels = { user: 'You', claude: 'Claude Code', codex: 'Codex', relay: 'Relay' }
-    const lines = ['Relay · conversation ' + chat.id + ' · checkpoint ' + chat.checkpoint]
+    const labels = { user: 'You', claude: 'Claude Code', codex: 'Codex', relay: 'RelayGo' }
+    const lines = ['RelayGo · conversation ' + chat.id + ' · checkpoint ' + chat.checkpoint]
     if (chat.partial) lines.push('Some imported records could not be read.')
     if (chat.dropped) lines.push(chat.dropped + ' middle turns omitted by the storage limit.')
     for (const { role, text } of chat.messages) lines.push(labels[role] + '\n' + text)
@@ -244,7 +246,7 @@ async function run() {
   if (git) {
     for (const p of git.paths) lines.push('  ' + p.status + ' ' + p.path)
     if (git.skipped) lines.push('  ' + git.skipped + ' sensitive or excess paths omitted')
-    if (git.installed) lines.push('  ' + git.installed + ' untracked Relay installation files omitted')
+    if (git.installed) lines.push('  ' + git.installed + ' untracked RelayGo installation files omitted')
     if (!git.paths.length && !git.skipped && !git.installed) lines.push('  Clean worktree')
   }
   if (latest)
@@ -265,6 +267,6 @@ function ref(git) {
 try {
   await run()
 } catch (error) {
-  console.error('Relay · ' + error.message)
+  console.error('RelayGo · ' + error.message)
   process.exitCode = 1
 }

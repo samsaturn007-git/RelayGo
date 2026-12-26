@@ -88,7 +88,7 @@ export function shellPlan(shell, clients, bases, enable) {
         signature !== checksum(updated.slice(first + 1, last)) ||
         updated.indexOf(start, first) !== -1
       )
-        throw Error('Locally edited Relay block in ' + path + '. Leaving it unchanged.')
+        throw Error('Locally edited RelayGo block in ' + path + '. Leaving it unchanged.')
       updated = updated.slice(0, offset) + updated.slice(last + end.length)
     }
     if (enable) {

@@ -16,12 +16,14 @@ import { parseArgs } from 'node:util'
 import { hookMode, hookPlan } from './hooks.mjs'
 import { shellMode, shellPlan } from './shell.mjs'
 
+import { status, setEnabled } from './update-state.mjs'
+
 const source = resolve(import.meta.dirname, '..')
 const marker = '.relay-install'
 const stat = (path) => lstatSync(path, { throwIfNoEntry: false })
 
 // Include extra files and empty directories so an upgrade never silently drops local additions.
-function fingerprint(root) {
+export function fingerprint(root) {
   const hash = createHash('sha256')
   function visit(dir) {
     for (const name of readdirSync(dir).sort()) {
@@ -44,7 +46,7 @@ function fingerprint(root) {
   return 'relay-skill-v1 ' + hash.digest('hex') + '\n'
 }
 
-function inspect(base) {
+export function inspect(base) {
   const parent = join(base, 'skills')
   const dest = join(parent, 'relay')
   for (const path of [base, parent, dest]) {
@@ -60,7 +62,7 @@ function inspect(base) {
   return { dest, parent, installed }
 }
 
-function replace({ dest, parent, installed }, next) {
+export function replace({ dest, parent, installed }, next, from = source) {
   mkdirSync(parent, { recursive: true })
   const temp = mkdtempSync(join(parent, '.relay-'))
   const staged = join(temp, 'new')
@@ -69,9 +71,13 @@ function replace({ dest, parent, installed }, next) {
     if (next) {
       // An installed skill can configure itself or install its peer. Each
       // destination owns its receipt and original discovery cutoff.
-      cpSync(source, staged, { recursive: true, filter: (path) => path !== join(source, marker) })
+      cpSync(from, staged, { recursive: true, filter: (path) => path !== join(from, marker) })
+      if (fingerprint(staged) !== next.replace(/history-before \d{13}\n$/, ''))
+        throw Error('Source changed during installation.')
       writeFileSync(join(staged, marker), next, { flag: 'wx' })
     }
+    if (inspect(resolve(parent, '..')).installed !== installed)
+      throw Error('Skill changed during installation.')
     if (installed) renameSync(dest, backup)
     if (next) renameSync(staged, dest)
   } catch (error) {
@@ -82,7 +88,7 @@ function replace({ dest, parent, installed }, next) {
   rmSync(temp, { recursive: true })
 }
 
-function locations(project) {
+export function locations(project) {
   const root = project ? process.cwd() : homedir()
   const bases = {
     claude:
@@ -109,6 +115,7 @@ export function doctor(args) {
   const scope = values.project ? 'project' : 'personal'
   const clients = ['claude', 'codex'].map((client) => {
     const dest = join(bases[client], 'skills', 'relay')
+    let version = null
     let skill = 'missing',
       history = false
     try {
@@ -118,6 +125,8 @@ export function doctor(args) {
           installed.replace(/history-before \d{13}\n$/, '') === fingerprint(source)
             ? 'current'
             : 'different version'
+        if (stat(join(dest, 'version.json'))?.isFile())
+          version = JSON.parse(readFileSync(join(dest, 'version.json'))).version
         history = /history-before \d{13}\n$/.test(installed)
       }
     } catch {
@@ -127,21 +136,28 @@ export function doctor(args) {
     const shells = values.project
       ? {}
       : Object.fromEntries(['zsh', 'bash'].map((sh) => [sh, shellMode(sh, client, bases[client])]))
-    return { client, skill, hooks, history, shells }
+    return { client, skill, version, hooks, history, shells }
   })
-  if (values.json) return console.log(JSON.stringify({ scope, clients }, null, 2))
-  console.log('Relay · ' + scope + ' configuration')
+  const updates = values.project ? null : status()
+  if (values.json) return console.log(JSON.stringify({ scope, clients, updates }, null, 2))
+  console.log('RelayGo · ' + scope + ' configuration')
   for (const item of clients) {
     console.log(
       [
         item.client === 'claude' ? 'Claude Code' : 'Codex',
-        'skill ' + item.skill,
+        'skill ' + item.skill + (item.version ? ' (' + item.version + ')' : ''),
         'hooks ' + item.hooks,
         'history ' + (item.history ? 'on' : 'off'),
         ...Object.entries(item.shells).map(([sh, status]) => sh + ' ' + status),
       ].join(' · '),
     )
   }
+  if (updates)
+    console.log(
+      'Automatic updates · ' +
+        (!updates.enabled ? 'off' : updates.paused ? 'paused' : 'on') +
+        (updates.last ? ' · last check ' + updates.last.outcome : ''),
+    )
   console.log(
     'Configuration only. Review trust in the clients and restart your terminal after shell changes.',
   )
@@ -166,7 +182,11 @@ function loginShell() {
 export function setup(args) {
   const { values } = parseArgs({
     args,
-    options: { shell: { type: 'string' }, 'dry-run': { type: 'boolean' } },
+    options: {
+      shell: { type: 'string' },
+      'dry-run': { type: 'boolean' },
+      'no-auto-update': { type: 'boolean' },
+    },
   })
   const shell = values.shell ?? loginShell()
   if (values.shell !== undefined && !['bash', 'zsh'].includes(values.shell))
@@ -174,14 +194,21 @@ export function setup(args) {
   const options = ['both', '--history', '--sync']
   if (shell) options.push('--shell', shell)
   if (values['dry-run']) options.push('--dry-run')
-  console.log('Relay · Claude Code + Codex' + (values['dry-run'] ? ' · preview' : ''))
+  console.log('RelayGo · Claude Code + Codex' + (values['dry-run'] ? ' · preview' : ''))
   if (!shell)
     console.log(
       'No Bash or Zsh detected. Using in-client prompts only. To reopen native chats, run setup --shell bash or setup --shell zsh for the shell you use.',
     )
   manage('install', options)
+  if (values['no-auto-update'] && !values['dry-run']) setEnabled(false)
+  const updates = status()
+  console.log(
+    values['no-auto-update'] || !updates.enabled
+      ? 'Automatic updates · off'
+      : 'Automatic updates · checks npm for verified stable releases on launch, at most every six hours. Disable with npx relaygo updates off.',
+  )
   if (!values['dry-run']) {
-    console.log('\nNext, review Relay in Codex /hooks and any Claude Code hook prompts.')
+    console.log('\nNext, review RelayGo in Codex /hooks and any Claude Code hook prompts.')
     console.log(
       shell
         ? 'In a new ' +

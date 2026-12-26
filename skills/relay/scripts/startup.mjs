@@ -38,7 +38,7 @@ function offer(item) {
 }
 
 // Consult local archives only when the installed copy explicitly opted in and
-// there is no Relay task for this branch. A dismissal is shared across clients.
+// there is no RelayGo task for this branch. A dismissal is shared across clients.
 function archiveScope() {
   const ref = currentRef()
   return digest(ref?.branch ?? ref?.head ?? null)
@@ -140,7 +140,7 @@ export function startupHook(client, event, context, sync = false) {
       writeFileSync(path, JSON.stringify({ ...pending, id: first.id }), { flag: 'wx', mode: 0o600 })
       return {
         systemMessage:
-          'Relay found an older ' +
+          'RelayGo found an older ' +
           (first.client === 'claude' ? 'Claude Code' : 'Codex') +
           ' conversation from ' +
           first.time.slice(0, 10) +
@@ -153,7 +153,7 @@ export function startupHook(client, event, context, sync = false) {
     writeFileSync(path, JSON.stringify(offer(item)), { flag: 'wx', mode: 0o600 })
     return {
       systemMessage:
-        'Relay · ' +
+        'RelayGo · ' +
         label(item) +
         (item.auto.context ? '. Share saved context and continue?' : '. Continue this task?') +
         ' Reply “yes relay” or “no relay”.',
@@ -166,7 +166,7 @@ export function startupHook(client, event, context, sync = false) {
   if (name !== 'UserPromptSubmit' || !existsSync(path)) return
   const answer = String(event.prompt ?? '')
     .trim()
-    .match(/^(yes|no)[, ]+relay[.!]?$/i)
+    .match(/^(yes|no)[, ]+relay(?:go)?[.!]?$/i)
   const pending = JSON.parse(readFileSync(path, 'utf8'))
   if (!answer && Date.now() - pending.at <= ttl) return
   rmSync(path, { force: true })
@@ -176,14 +176,14 @@ export function startupHook(client, event, context, sync = false) {
     return {
       decision: 'block',
       reason:
-        'Relay could not confirm this checkpoint. No work was started. Check Relay list for available tasks.',
+        'RelayGo could not confirm this checkpoint. No work was started. Check RelayGo list for available tasks.',
     }
   if (!yes)
     return {
       decision: 'block',
       reason: pending.before
-        ? 'No conversation imported. You can still browse Relay history.'
-        : 'Relay kept the checkpoint for later. Start a new task whenever you’re ready.',
+        ? 'No conversation imported. You can still browse RelayGo history.'
+        : 'RelayGo kept the checkpoint for later. Start a new task whenever you’re ready.',
     }
   // Preserve the goal if the receiving client also runs out of usage.
   let source
@@ -198,7 +198,7 @@ export function startupHook(client, event, context, sync = false) {
       sync,
     )
   } catch {
-    console.error('Relay could not checkpoint the resumed turn.')
+    console.error('RelayGo could not checkpoint the resumed turn.')
   }
   return resumeResponse(pending.id, source)
 }
@@ -225,10 +225,10 @@ export function resumeResponse(id, source) {
       hookEventName: 'UserPromptSubmit',
       additionalContext:
         (source?.followup
-          ? 'The linked Relay chat has updates. Answer the current user message. Prior work is background only. If needed, use the relay skill with resume ' +
+          ? 'The linked RelayGo chat has updates. Answer the current user message. Prior work is background only. If needed, use the relay skill with resume ' +
             id +
             ' to review the saved history. Verify current files before editing.'
-          : 'The user accepted Relay handoff ' +
+          : 'The user accepted RelayGo handoff ' +
             id +
             '. Use the installed relay skill with resume ' +
             id +
@@ -246,7 +246,7 @@ export async function askAtLaunch(client, linked = false) {
     const archive = older()
     if (!archive) return
     const { choices, ...pending } = archive
-    console.error('\nRelay · Earlier conversations in this project')
+    console.error('\nRelayGo · Earlier conversations in this project')
     choices.forEach((option, i) =>
       console.error(
         '  ' +
@@ -278,10 +278,10 @@ export async function askAtLaunch(client, linked = false) {
   if (!item) return
   const pending = offer(item)
   const goal = item.notes.goal.replace(/[\p{C}\s]+/gu, ' ').slice(0, 100)
-  console.error('\nRelay · ' + label(item))
+  console.error('\nRelayGo · ' + label(item))
   if (linked && linkedSession(item, client))
     console.error(
-      '  Relay will reopen the linked chat if available and share updates from this conversation.',
+      '  RelayGo will reopen the linked chat if available and share updates from this conversation.',
     )
   else if (item.auto.context)
     console.error('  Continuing shares the saved conversation and progress with this client.')

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tgz
+*.sqlite*
+.env*
+.DS_Store
+relay-skills-*.zip
+relay-skill-*.zip

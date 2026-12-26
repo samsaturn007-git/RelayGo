@@ -1,5 +1,6 @@
 // Older shell blocks expect a single handoff ID. New ones can also receive a
 // validated native session ID. All interactive text goes to stderr.
+await import('./update-state.mjs').then(({ schedule }) => schedule()).catch(() => {})
 try {
   const { askAtLaunch } = await import('./startup.mjs')
   const client = process.argv[2]
@@ -10,5 +11,5 @@ try {
     process.stdout.write(session ? id + '/' + session : id)
   }
 } catch {
-  console.error('Relay could not check for interrupted tasks. Opening a fresh session.')
+  console.error('RelayGo could not check for interrupted tasks. Opening a fresh session.')
 }
