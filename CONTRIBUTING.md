@@ -30,6 +30,8 @@ To try a local change without modifying your settings, run `node relay.mjs setup
 
 Preserve the existing skill name, shell markers, storage paths and receipt format during compatible upgrades. Add tests for changes that affect what gets saved, shared, replaced or deleted. Keep both the installer allowlist and updater compatibility checks in mind when adding files.
 
+For a local build of the full package, run `npm run pack:gateway`. Its archive stays in `artifacts/` so it cannot overwrite the smaller public installer of the same name. Keep the full package local.
+
 ## Release checklist for maintainers
 
 1. Bump `package.json`, `package-lock.json` and `skills/relay/version.json` together. Keep format 1 compatible with existing hook and launcher commands. A change that needs new permissions or different wiring requires an explicit migration.

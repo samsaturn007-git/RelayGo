@@ -29,7 +29,7 @@
     "test:skills": "node test/skills-smoke.mjs",
     "stage:installer": "node scripts/stage-installer.mjs",
     "pack:skills": "node scripts/pack-skills.mjs",
-    "pack:gateway": "npm run build && npm pack --ignore-scripts"
+    "pack:gateway": "npm run build && node -e \"require('node:fs').mkdirSync('artifacts', {recursive:true})\" && npm pack --ignore-scripts --pack-destination artifacts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

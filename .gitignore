@@ -6,3 +6,4 @@ dist/
 .DS_Store
 relay-skills-*.zip
 relay-skill-*.zip
+artifacts/
