@@ -11,7 +11,15 @@ Run the installer once in your terminal. It adds the `relay` skill to both clien
 npx relaygo
 ```
 
-[Install](#install) · [First switch](#your-first-switch) · [Chat commands](#use-the-skill-in-chat) · [Terminal commands](#use-the-package-in-a-terminal) · [Privacy](#privacy-and-limits) · [Full guide](docs/guide.md)
+[Product demo](#product-demo) · [Install](#install) · [First switch](#your-first-switch) · [Chat commands](#use-the-skill-in-chat) · [Terminal commands](#use-the-package-in-a-terminal) · [Privacy](#privacy-and-limits) · [Full guide](docs/guide.md)
+
+## Product demo
+
+Claude Code finds two failing tests. After the handoff, all you need to tell Codex is “Fix it. Run the tests.”
+
+https://github.com/user-attachments/assets/57540120-50cc-4763-90f5-e50ea1c50e3a
+
+This 26-second animation uses scripted agent replies from the [sample project](docs/demo.md). [Download the original video](https://raw.githubusercontent.com/samsaturn007-git/RelayGo/main/launch/output/RelayGo-X.mp4) (1080p MP4, 45 MB).
 
 ## Terminal demo
 
